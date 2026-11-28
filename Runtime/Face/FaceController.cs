@@ -9,7 +9,8 @@ namespace CupkekGames.Character
   /// <list type="number">
   /// <item>the expression layer: a crossfade from a snapshot of the current face to a target
   /// <see cref="FaceExpressionSO"/> (absent channels = 0), returning to <see cref="Rest"/> when a
-  /// timed <see cref="Play(FaceExpressionSO, float)"/> ends;</item>
+  /// timed <see cref="Play(FaceExpressionSO, float)"/> ends; a timed play with a priority
+  /// (<see cref="Play(FaceExpressionSO, float, float, int)"/>) is never cut by a weaker one while it holds;</item>
   /// <item>the blink: <see cref="Blink01"/> closes the <see cref="BlinkChannels"/>, gated by the
   /// expressions' <see cref="FaceBlinkPolicy"/> (the gate crossfades with the face);</item>
   /// <item>mid-path corrections: each written channel drives its <c>X_mid</c> shape.</item>
@@ -54,6 +55,8 @@ namespace CupkekGames.Character
     private float _toGate = 1f;
     private float _gate = 1f;
     private float _holdUntil = -1f;
+    // The priority of the timed expression holding now (Play with a priority); a plain Play holds at the top.
+    private int _priority = int.MaxValue;
     private float _blink01;
 
     public FaceRig Rig
@@ -148,6 +151,20 @@ namespace CupkekGames.Character
       PlayAt(expression, holdSeconds, blendSeconds, Time.time);
     }
 
+    /// <summary>
+    /// <see cref="Play(FaceExpressionSO, float, float)"/> unless a timed expression of a higher <paramref name="priority"/>
+    /// is still holding: then nothing, and false. A flinch never cuts a shout, and fast cuts never flicker; a plain
+    /// <see cref="Play(FaceExpressionSO, float, float)"/> always cuts.
+    /// </summary>
+    public bool Play(FaceExpressionSO expression, float holdSeconds, float blendSeconds, int priority)
+    {
+      if (expression == null) throw new ArgumentNullException(nameof(expression));
+      if (_holdUntil >= 0f && Time.time < _holdUntil && priority < _priority) return false;
+      PlayAt(expression, holdSeconds, blendSeconds, Time.time);
+      _priority = priority;
+      return true;
+    }
+
     /// <summary>Jump straight to <paramref name="expression"/> and write it now (works in edit mode).</summary>
     public void Snap(FaceExpressionSO expression)
     {
@@ -189,6 +206,7 @@ namespace CupkekGames.Character
     {
       BeginFade(expression, blendSeconds, now);
       _holdUntil = holdSeconds > 0f ? now + holdSeconds : -1f;
+      _priority = int.MaxValue;
     }
 
     internal void Evaluate(float now)

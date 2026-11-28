@@ -9,7 +9,7 @@ Humanoid character primitives shared across CupkekGames games.
 - `HumonoidCharacter` — root MonoBehaviour for a humanoid; binds the animation controller, the face and the gaze.
 - `ModelCharacterSO` — ScriptableObject wrapper around an addressable prefab + name/avatar/description; consumed by `CharacterDefinition` on `UnitDefinitionSO`.
 - `CharacterDefinition` — `IUnitFeatureDefinition` adding a `ModelCharacterSO` reference to any `UnitDefinitionSO`.
-- `FaceController` — composes the face each frame from layers (expression crossfade with rest/timed play, blink, `X_mid` corrections) over a `FaceRig` that binds every child mesh with shape keys by name, plus channels other components add (`AddChannel`): a blush is a channel like any shape key, so expressions list it and it fades with them.
+- `FaceController` — composes the face each frame from layers (expression crossfade with rest/timed play, blink, `X_mid` corrections) over a `FaceRig` that binds every child mesh with shape keys by name, plus channels other components add (`AddChannel`): a blush is a channel like any shape key, so expressions list it and it fades with them. A timed `Play` may carry a priority (0.7.2): a weaker play never cuts it while it holds.
 - `FaceFrame` — the face's own axes (from the eyes) in eye gaps, live: what anything placed on a face is measured in.
 - `FaceOverlay` + `FaceOverlayLookSO` — the face's tints as channels (`blush`, `blushNose`, `blushLines`, `gloom`, `tears`), drawn as a second pass over the skin in face space: no mask texture, any face with eye bones.
 - `FaceExpressionSO` (sparse weights, absent = 0, blink policy) + `FaceExpressionCatalog` / `FaceExpressions` resolver.
